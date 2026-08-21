@@ -154,9 +154,46 @@ tarea normal; **nunca es requisito para empezar a usar el sistema.**
 - No refactorizar fuera del alcance de la tarea sin registrarlo en `handoff/PROGRESS.md`.
 - Bug ajeno encontrado de paso: NO arreglarlo; agregarlo al Backlog de `handoff/PLAN.md`.
 - Ante ambigüedad de diseño: elegir lo más simple y documentarlo en `handoff/PROGRESS.md`.
-- Un agente por rama/tarea. Para paralelismo real, usar ramas o git worktrees.
 - No mezclar modelos a mitad de una decisión de diseño abierta: que la cierre
   quien la empezó, o reiniciarla desde el plan.
+
+## Modo paralelo: aislar el código, compartir el estado
+
+El handoff funciona con un único árbol de trabajo cuando los agentes se relevan.
+Si dos o más agentes van a **editar código al mismo tiempo**, no deben compartir
+el mismo directorio ni trabajar directamente sobre `main`: `git status`, el
+staging y un commit de uno pueden capturar cambios del otro.
+
+Al abrir una sesión, **detectar activamente** si hay concurrencia antes de
+editar: revisar los locks `[~]` de `PLAN.md`, las últimas entradas de
+`PROGRESS.md`, los commits recientes y `git status --short`. Si hay una tarea
+activa de otro agente, archivos modificados/staged que el agente no tomó, o el
+usuario informa trabajo simultáneo, asumir paralelismo aunque nadie lo haya
+pedido expresamente. Antes de editar código, crear una rama y worktree propios;
+no escribir en el árbol compartido para "probar" si esos cambios pertenecen a
+otro agente. Si la tarea solo modifica una cuenta externa o el diario de
+coordinación, el lock y el diario bastan; no crear un worktree solo por esa
+configuración.
+
+Para paralelismo real, mantener `AGENTS.md`, `handoff/PLAN.md` y
+`handoff/PROGRESS.md` como estado común, pero aislar el código de cada tarea:
+
+1. El coordinador divide el trabajo en tareas sin archivos solapados y asigna la
+   propiedad de los archivos o módulos a cada agente.
+2. Cada agente toma una sola tarea y trabaja en su **propia rama y worktree**,
+   por ejemplo: `git worktree add ../proyecto-T-07 -b agent/T-07 origin/main`.
+   Nunca usar el mismo worktree para dos agentes que escriben código.
+3. Cada agente inspecciona, modifica, verifica y commitea solo en su rama. No
+   integra ni empuja cambios ajenos desde un árbol de trabajo compartido.
+4. Un agente integrador, o el usuario, actualiza `main`: revisa el diff,
+   ejecuta la verificación requerida, integra una tarea terminada a la vez y
+   recién entonces pushea. Si hay conflicto, vuelve a la persona dueña de esa
+   tarea en lugar de arreglarlo de paso.
+5. Tras integrar, registrar la verificación en `PROGRESS.md` y eliminar el
+   worktree terminado con `git worktree remove <ruta>`.
+
+El lock `[~]` sigue siendo necesario: evita que dos agentes tomen la misma
+tarea.
 
 ## Instalar el sistema en un proyecto
 

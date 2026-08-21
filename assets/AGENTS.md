@@ -36,6 +36,7 @@ escribiendo código. Un cierre limpio a tiempo vale más que media tarea extra.
 - No refactorices código fuera del alcance de tu tarea sin registrarlo en `handoff/PROGRESS.md`.
 - Ante una decisión de diseño ambigua: elige la opción más simple, documéntala en `handoff/PROGRESS.md` bajo "Decisiones".
 - Si encuentras un bug fuera de tu tarea: NO lo arregles; agrégalo como tarea nueva en `handoff/PLAN.md` (sección Backlog).
+- Al iniciar, detecta concurrencia por los locks `[~]` ajenos, las últimas entradas de `PROGRESS.md`, commits recientes y `git status`; no esperes que el usuario avise. Si hay una tarea ajena activa o cambios que no tomaste, asume paralelismo. Antes de editar código crea una rama y `git worktree` propios; asignar propiedad de archivos, commitear solo en esa rama y dejar que un integrador fusione/verifique una tarea a la vez en `main`. Las configuraciones externas sin código solo necesitan el lock y el diario. Nunca compartir un worktree ni hacer commits desde un árbol con cambios ajenos.
 
 ## Verificación (definición de "terminado")
 

@@ -61,6 +61,13 @@ Regla de oro: cada tarea debe caber en **una sesión** y tener un resultado
 E0 revisión de diff. Una tarea solo pasa a `[x]` con evidencia reproducible
 escrita en `handoff/PROGRESS.md`.
 
+### Si trabajan varios agentes en paralelo
+
+El plan y el diario siguen siendo compartidos, pero el código no: una tarea por
+rama y worktree, con propiedad explícita de archivos. Un integrador revisa,
+verifica y fusiona una tarea a la vez en `main`. Los cambios externos sin código
+(hosting, Meta, correo) solo necesitan el lock de la tarea y el diario.
+
 ---
 
 ## Errores comunes (no los cometas)
@@ -68,7 +75,7 @@ escrita en `handoff/PROGRESS.md`.
 - ❌ Tareas grandes ("rediseñar la API") → divídelas antes de empezar
 - ❌ Saltarte tu aprobación del plan
 - ❌ Marcar `[x]` sin evidencia de verificación
-- ❌ Dos agentes en la misma rama a la vez (paralelo = ramas o worktrees)
+- ❌ Dos agentes en la misma rama o worktree a la vez (paralelo = rama + worktree por tarea)
 - ❌ Instalar el sistema en medio de una urgencia con el repo sucio
 - ❌ Dejar que `AGENTS.md` crezca sin podar — los aprendizajes caben en una pantalla
 

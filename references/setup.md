@@ -64,10 +64,25 @@ sesión descrito en `SKILL.md`.
 7. Si el proyecto es grande, hacer la arqueología por módulo, no todo de golpe.
 8. Commit, merge, y comenzar el bucle de sesión.
 
+## Si habrá agentes en paralelo
+
+No compartir el mismo directorio de trabajo entre agentes que editan código.
+Antes de asignar tareas, dividirlas por módulos o archivos y anotar su propiedad
+en el plan. Cada agente usa una rama y worktree propio:
+
+```bash
+git fetch origin
+git worktree add ../<proyecto>-<tarea> -b agent/<tarea> origin/main
+```
+
+Un integrador revisa y verifica cada rama terminada antes de fusionarla a
+`main`; solo después elimina el worktree. Las tareas externas que no modifican
+código pueden coordinarse únicamente con el lock `[~]` y `PROGRESS.md`.
+
 ## Errores comunes al instalar
 
 - Tareas demasiado grandes: si no caben en una sesión, el relevo falla. Dividir antes.
 - Saltarse la aprobación del plan por el usuario: es donde más tiempo se ahorra.
 - Marcar `[x]` sin ver la evidencia de verificación.
 - Instalar el sistema en medio de una urgencia y con el repo sucio.
-- Dos agentes en la misma rama a la vez.
+- Dos agentes editando en la misma rama o worktree a la vez.
