@@ -13,7 +13,9 @@ Antes de escribir una sola línea de código:
     del índice de referencia que apliquen a tu tarea.
 3. Ejecuta `git log --oneline -10` y `git status` — estado real del código.
 4. Identifica tu tarea: la marcada `[~]` (en progreso) o la primera `[ ]` de la fase actual.
-5. Si tomas una tarea nueva, márcala `[~]` en `handoff/PLAN.md` ANTES de empezar (actúa como lock).
+5. Detecta si hay trabajo paralelo. En solitario, marca la tarea `[~]` en
+   `handoff/PLAN.md`. En paralelo, no asignes IDs desde tu copia local: el
+   coordinador publica primero la reserva y `handoff/tasks/T-XX.md`.
 
 ## Protocolo obligatorio de fin de sesión (o pausa)
 
@@ -23,8 +25,10 @@ la tarea no cerrará en esta sesión, ejecuta este protocolo ANTES de seguir
 escribiendo código. Un cierre limpio a tiempo vale más que media tarea extra.
 
 1. Commit del trabajo, aunque esté incompleto: `wip: T-XX descripción de lo que falta`.
-2. Agrega una entrada al inicio de `handoff/PROGRESS.md` con el formato definido ahí.
-3. Actualiza `handoff/PLAN.md`: `[x]` solo si la verificación quedó registrada (ver Escalera de verificación); si no, déjala `[~]`.
+2. En solitario, agrega una entrada a `handoff/PROGRESS.md` y actualiza
+   `handoff/PLAN.md`. En paralelo, actualiza solo `handoff/tasks/T-XX.md`; el
+   integrador consolida los archivos centrales.
+3. `[x]` o `integrated` solo si la verificación quedó registrada.
 4. Si `handoff/PROGRESS.md` supera ~50 entradas, mueve las antiguas a `handoff/PROGRESS.archive.md`
    y deja solo las últimas ~10 (la entrada más reciente nunca se mueve).
 
@@ -36,7 +40,24 @@ escribiendo código. Un cierre limpio a tiempo vale más que media tarea extra.
 - No refactorices código fuera del alcance de tu tarea sin registrarlo en `handoff/PROGRESS.md`.
 - Ante una decisión de diseño ambigua: elige la opción más simple, documéntala en `handoff/PROGRESS.md` bajo "Decisiones".
 - Si encuentras un bug fuera de tu tarea: NO lo arregles; agrégalo como tarea nueva en `handoff/PLAN.md` (sección Backlog).
-- Al iniciar, detecta concurrencia por los locks `[~]` ajenos, las últimas entradas de `PROGRESS.md`, commits recientes y `git status`; no esperes que el usuario avise. Si hay una tarea ajena activa o cambios que no tomaste, asume paralelismo. Antes de editar código crea una rama y `git worktree` propios; asignar propiedad de archivos, commitear solo en esa rama y dejar que un integrador fusione/verifique una tarea a la vez en `main`. Las configuraciones externas sin código solo necesitan el lock y el diario. Nunca compartir un worktree ni hacer commits desde un árbol con cambios ajenos.
+- Al iniciar, detecta concurrencia por locks, manifiestos, commits, worktrees y
+  `git status`; no esperes que el usuario avise.
+
+## Modo paralelo
+
+- Desde que se activa, nadie implementa ni commitea directamente en `main`.
+- El coordinador reserva cada tarea con un commit publicado en `main`: ID,
+  responsable, rama, worktree, commit base, dependencias, propiedad de rutas y
+  `handoff/tasks/T-XX.md`. Si el push falla, sincroniza y reintenta.
+- Una tarea equivale a una rama, un worktree y un manifiesto. Nunca compartas
+  worktree ni edites rutas ajenas sin reasignación explícita.
+- El agente actualiza solo su manifiesto; el integrador consolida `PLAN.md` y
+  `PROGRESS.md`, y fusiona una tarea a la vez.
+- Antes del PR, detén servidores/watchers, actualiza referencias, revisa los
+  workflows reales de CI y ejecuta todos sus gates reproducibles. Compara los
+  fallos con la línea base registrada al reservar.
+- Las urgencias también usan rama/manifiesto propios y declaran qué tareas
+  quedan obsoletas o necesitan rebase.
 
 ## Verificación (definición de "terminado")
 

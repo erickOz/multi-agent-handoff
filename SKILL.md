@@ -38,11 +38,18 @@ y no se puede auditar. Un archivo commiteado, sí. Por eso cada agente se orient
 leyendo archivos al empezar y deja su rastro en archivos al terminar. Si algo
 importa y no está en un archivo o en un commit, para el sistema no existe.
 
-Tres archivos sostienen esto en cada proyecto:
+Tres archivos centrales sostienen esto en cada proyecto:
 
 - **`AGENTS.md`** (en la raíz) — las reglas de trabajo (doctrina). Pequeño y curado; se lee siempre. Vive en la raíz porque las herramientas lo auto-descubren ahí; no se mueve.
 - **`handoff/PLAN.md`** — las tareas y su estado. La fuente de verdad de qué falta.
-- **`handoff/PROGRESS.md`** — el diario de relevo. Cada agente escribe aquí al pausar o terminar.
+- **`handoff/PROGRESS.md`** — el diario consolidado. En solitario lo actualiza el
+  agente; en paralelo lo consolida el integrador.
+
+Cuando hay trabajo paralelo se añade **`handoff/tasks/T-XX.md`**, un manifiesto
+por tarea con dueño, rama, commit base, archivos propios, dependencias y
+verificación. En paralelo, los agentes actualizan su manifiesto; el integrador
+es quien consolida `PLAN.md` y `PROGRESS.md`. Esto evita convertir los dos
+archivos centrales en un conflicto de merge permanente.
 
 La doctrina (`AGENTS.md`) está en la raíz; el estado volátil se agrupa en
 `handoff/` para no mezclarse con los archivos propios del proyecto (código,
@@ -70,8 +77,12 @@ instalado, seguir este bucle. Es lo que reemplaza los "prompts de copiar-pegar".
 2. Ejecutar `git log --oneline -10` y `git status` para ver el estado real.
 3. Identificar la tarea: la que esté `[~]` (que otro dejó a medias) o la primera
    `[ ]` de la fase actual.
-4. Si es una tarea nueva, marcarla `[~]` en `handoff/PLAN.md` ANTES de empezar (el lock).
-5. **Proponer el plan al usuario y esperar su confirmación antes de implementar.**
+4. Si es una tarea nueva y no hay paralelismo, marcarla `[~]` en
+   `handoff/PLAN.md` ANTES de empezar (el lock).
+5. Si hay o habrá paralelismo, **no asignar un id desde una copia local**. Seguir
+   la reserva atómica de «Modo paralelo»: el coordinador publica primero el id,
+   la propiedad y las dependencias; recién entonces nace la rama/worktree.
+6. **Proponer el plan al usuario y esperar su confirmación antes de implementar.**
    Corregir un plan cuesta segundos; corregir código mal encaminado cuesta horas.
 
 Si la tarea la dejó otro agente a medias: leer su última entrada en `handoff/PROGRESS.md`
@@ -81,8 +92,10 @@ ya se tomaron — **no revertirlas**. Luego continuar.
 ### Al CERRAR una sesión (o pausar, aunque la tarea quede incompleta)
 
 1. Commit del trabajo, aunque esté a medias: `wip: T-XX lo que falta`.
-2. Escribir una entrada nueva al inicio de `handoff/PROGRESS.md` (formato abajo).
-3. Actualizar `handoff/PLAN.md`: `[x]` solo si la verificación quedó registrada; si no, `[~]`.
+2. Sin paralelismo: escribir `PROGRESS.md` y actualizar `PLAN.md`.
+3. Con paralelismo: actualizar **solo** `handoff/tasks/T-XX.md`; el integrador
+   consolida `PROGRESS.md` y `PLAN.md` al fusionar.
+4. `[x]` solo si la verificación quedó registrada; si no, mantener `[~]`/`active`.
 
 Escribir la entrada de `handoff/PROGRESS.md` pensando en que **otro agente de otro modelo
 la leerá sin ningún contexto previo**. Ese es el criterio de calidad.
@@ -96,12 +109,13 @@ limpio a tiempo vale más que media tarea extra.
 - **Disparadores:** el usuario avisa ("me quedan pocos tokens", "guarda el
   estado", "que te releve otro agente") o el agente nota que la sesión acumula
   mucho contexto y la tarea no cerrará en esta sesión.
-- **Acción:** dejar de escribir código y ejecutar el protocolo de cierre
-  completo (commit `wip:` + entrada en `handoff/PROGRESS.md` + `handoff/PLAN.md` al día).
+- **Acción:** dejar de escribir código y ejecutar el protocolo de cierre:
+  commit `wip:` y, según el modo, actualizar los archivos centrales o el
+  manifiesto de la tarea.
 - En ese cierre, "Pendiente" y "Decisiones" se escriben con especial cuidado:
   el siguiente agente retomará sin ningún otro contexto.
-- Nunca estirar la sesión "hasta que aguante": si muere sin entrada en
-  `handoff/PROGRESS.md`, el trabajo queda invisible para el sistema.
+- Nunca estirar la sesión "hasta que aguante": si muere sin una entrada central
+  o un manifiesto actualizado, el trabajo queda invisible para el sistema.
 
 ### Formato de entrada en handoff/PROGRESS.md
 
@@ -159,41 +173,91 @@ tarea normal; **nunca es requisito para empezar a usar el sistema.**
 
 ## Modo paralelo: aislar el código, compartir el estado
 
-El handoff funciona con un único árbol de trabajo cuando los agentes se relevan.
-Si dos o más agentes van a **editar código al mismo tiempo**, no deben compartir
-el mismo directorio ni trabajar directamente sobre `main`: `git status`, el
-staging y un commit de uno pueden capturar cambios del otro.
+El handoff funciona con un árbol cuando los agentes se relevan. Desde que dos
+agentes editarán código simultáneamente se activa **modo paralelo** y rigen estas
+invariantes:
 
-Al abrir una sesión, **detectar activamente** si hay concurrencia antes de
-editar: revisar los locks `[~]` de `PLAN.md`, las últimas entradas de
-`PROGRESS.md`, los commits recientes y `git status --short`. Si hay una tarea
-activa de otro agente, archivos modificados/staged que el agente no tomó, o el
-usuario informa trabajo simultáneo, asumir paralelismo aunque nadie lo haya
-pedido expresamente. Antes de editar código, crear una rama y worktree propios;
-no escribir en el árbol compartido para "probar" si esos cambios pertenecen a
-otro agente. Si la tarea solo modifica una cuenta externa o el diario de
-coordinación, el lock y el diario bastan; no crear un worktree solo por esa
-configuración.
+- nadie trabaja directamente en `main`;
+- una tarea = una rama + un worktree + un manifiesto;
+- un coordinador reserva ids, propiedad y dependencias;
+- un integrador fusiona una tarea a la vez y es el único que consolida los
+  documentos centrales.
 
-Para paralelismo real, mantener `AGENTS.md`, `handoff/PLAN.md` y
-`handoff/PROGRESS.md` como estado común, pero aislar el código de cada tarea:
+### 1. Detectar y declarar el modo
 
-1. El coordinador divide el trabajo en tareas sin archivos solapados y asigna la
-   propiedad de los archivos o módulos a cada agente.
-2. Cada agente toma una sola tarea y trabaja en su **propia rama y worktree**,
-   por ejemplo: `git worktree add ../proyecto-T-07 -b agent/T-07 origin/main`.
-   Nunca usar el mismo worktree para dos agentes que escriben código.
-3. Cada agente inspecciona, modifica, verifica y commitea solo en su rama. No
-   integra ni empuja cambios ajenos desde un árbol de trabajo compartido.
-4. Un agente integrador, o el usuario, actualiza `main`: revisa el diff,
-   ejecuta la verificación requerida, integra una tarea terminada a la vez y
-   recién entonces pushea. Si hay conflicto, vuelve a la persona dueña de esa
-   tarea en lugar de arreglarlo de paso.
-5. Tras integrar, registrar la verificación en `PROGRESS.md` y eliminar el
-   worktree terminado con `git worktree remove <ruta>`.
+Revisar locks, manifiestos activos, commits recientes, worktrees y
+`git status --short`. Si el usuario anuncia otro agente, existe una tarea ajena
+activa o aparecen cambios no propios, asumir paralelismo. Un cambio solo externo
+(hosting, Meta, correo) puede operar con manifiesto sin worktree, pero conserva
+dueño y lock.
 
-El lock `[~]` sigue siendo necesario: evita que dos agentes tomen la misma
-tarea.
+### 2. Reserva atómica antes de crear la rama
+
+El falso lock que hay que evitar es escoger `T-XX` desde una copia local de
+`PLAN.md`: dos agentes pueden elegir el mismo número y enterarse al final.
+
+El coordinador hace la reserva en el árbol de integración:
+
+1. `git fetch origin` y actualizar `main` por fast-forward.
+2. Comprobar ids y propiedades ya publicados en `handoff/tasks/` y `PLAN.md`.
+3. Elegir id y crear `handoff/tasks/T-XX.md` desde `assets/TASK.md`, con:
+   objetivo, dueño, rama, commit base, archivos/módulos propios, dependencias,
+   estado y línea base de CI.
+4. Marcar `[~]` en `PLAN.md`, commit de coordinación y push **antes** de crear
+   el worktree.
+5. Si el push es rechazado, no forzarlo: actualizar, volver a comprobar y
+   elegir otro id si hubo colisión.
+6. Solo después crear `agent/T-XX-descripcion` desde el commit publicado.
+
+Una reserva no autoriza archivos de otra tarea. Si dos manifiestos se solapan,
+el coordinador cambia el reparto, declara una dependencia o los vuelve
+secuenciales antes de que alguien escriba código.
+
+### 3. Trabajar sin pelear por el diario
+
+Cada agente modifica únicamente su código y `handoff/tasks/T-XX.md`. No edita
+`PLAN.md` ni `PROGRESS.md` durante el desarrollo paralelo. Registra en su
+manifiesto decisiones, gotchas, commits, verificación y cualquier ampliación de
+propiedad aprobada.
+
+Las dependencias son explícitas (`depends_on`). Una tarea dependiente no se
+integra antes que su dependencia. Si `main` recibe un hotfix, el coordinador lo
+integra primero y señala qué tareas deben actualizar su base; nadie esconde el
+hotfix dentro de una rama funcional no relacionada.
+
+### 4. Gate previo al PR
+
+Antes de abrir o actualizar un PR:
+
+1. Detener servidores, watchers y recursos temporales del worktree.
+2. `git fetch origin`; comparar la rama con `origin/main` y revisar cambios en
+   archivos propios, dependencias y conflictos.
+3. Incorporar `origin/main` solo cuando sea necesario para resolver conflictos,
+   satisfacer dependencias o cumplir la política del repositorio.
+4. Leer los workflows de CI (`.github/workflows/` u equivalente) y ejecutar
+   localmente todos los gates reproducibles, no solo el atajo habitual. Tests,
+   typecheck, lint, build y E2E son gates distintos si CI los trata así.
+5. Comparar con la línea base registrada: si `main` ya estaba rojo, declararlo;
+   no atribuir la deuda a la rama ni fusionar a ciegas. El coordinador crea una
+   tarea de reparación o decide el bloqueo.
+6. Actualizar el manifiesto con resultados exactos y abrir el PR.
+
+### 5. Integración
+
+El integrador revisa propiedad, dependencias, diff y CI; fusiona una tarea por
+vez sin forzar protecciones. Si un conflicto toca lógica de otro dueño, vuelve
+al agente responsable. Si es solo consolidación de handoff, conserva ambos
+manifiestos y actualiza los documentos centrales.
+
+Al terminar:
+
+1. Fusionar con CI verde.
+2. Consolidar `PLAN.md` y `PROGRESS.md` desde `handoff/tasks/T-XX.md`.
+3. Marcar la tarea integrada y registrar commit/PR.
+4. Eliminar rama/worktree solo cuando nadie los necesite.
+
+La protección técnica recomendada completa la convención: bloquear pushes
+directos a `main`, exigir PR y checks, e impedir merge con CI pendiente o rojo.
 
 ## Instalar el sistema en un proyecto
 
@@ -206,11 +270,10 @@ Cuando el usuario quiera adoptar esto en un proyecto (nuevo o avanzado), leer
   lectura) → reconstruir `handoff/PLAN.md` con lo ya hecho marcado `[x]` → entrada cero
   en `handoff/PROGRESS.md` → arrancar el bucle.
 
-Las plantillas listas para copiar están en `assets/`: `AGENTS.md` va a la raíz
-del proyecto (obligatorio); `PLAN.md` y `PROGRESS.md` van dentro de `handoff/`
-(hay que crear la carpeta). En Claude Code, crear además `CLAUDE.md` con la línea
-`Lee y sigue AGENTS.md.` para que apunte al archivo común.
-`Lee y sigue AGENTS.md.` para que apunte al archivo común.
+Las plantillas listas para copiar están en `assets/`: `AGENTS.md` va a la raíz;
+`PLAN.md`, `PROGRESS.md` y una copia de `TASK.md` como `TASK.template.md` van en
+`handoff/`, junto a `handoff/tasks/`. En Claude Code, crear además `CLAUDE.md`
+con la línea `Lee y sigue AGENTS.md.` para que apunte al archivo común.
 
 ## Hacer evolucionar el sistema
 
@@ -227,4 +290,4 @@ pantalla. Para las retrospectivas y la promoción entre proyectos, leer
 - `references/evolucion.md` — retrospectivas y promoción de aprendizajes.
 - `references/manual-rapido.md` — manual de bolsillo: rutas A/B resumidas, uso
   diario, errores comunes. Ideal para compartir con humanos o releer rápido.
-- `assets/AGENTS.md`, `assets/PLAN.md`, `assets/PROGRESS.md` — plantillas a copiar.
+- `assets/AGENTS.md`, `assets/PLAN.md`, `assets/PROGRESS.md`, `assets/TASK.md` — plantillas.

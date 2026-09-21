@@ -11,7 +11,8 @@ sesión descrito en `SKILL.md`.
 2. Crear una rama de instalación: `git checkout -b setup/multi-agente`.
 3. Copiar las plantillas de `assets/`: `AGENTS.md` a la **raíz** del proyecto
    (obligatorio: las herramientas lo auto-descubren ahí); `PLAN.md` y
-   `PROGRESS.md` dentro de una carpeta `handoff/` (crearla: `mkdir handoff`).
+   `PROGRESS.md` dentro de `handoff/`; crear también `handoff/tasks/` y copiar
+   `TASK.md` como `handoff/TASK.template.md`.
 4. Crear el puente al archivo común, según la herramienta:
    - Claude Code: `echo "Lee y sigue AGENTS.md." > CLAUDE.md`.
    - Gemini CLI: `echo "Lee y sigue AGENTS.md." > GEMINI.md`.
@@ -66,18 +67,26 @@ sesión descrito en `SKILL.md`.
 
 ## Si habrá agentes en paralelo
 
-No compartir el mismo directorio de trabajo entre agentes que editan código.
-Antes de asignar tareas, dividirlas por módulos o archivos y anotar su propiedad
-en el plan. Cada agente usa una rama y worktree propio:
+1. Proteger `main`: ningún agente implementa directamente allí. Si GitHub está
+   disponible, exigir PR y checks obligatorios.
+2. Designar un coordinador. Cada reserva es un commit publicado en `main` que
+   asigna un ID, responsable, dependencias y rutas, y crea
+   `handoff/tasks/T-XX.md`. Si el push es rechazado, sincronizar y reintentar;
+   nunca asignar otro ID desde una copia local.
+3. Solo después de la reserva, crear una rama y worktree por tarea desde el
+   commit base registrado:
 
 ```bash
 git fetch origin
 git worktree add ../<proyecto>-<tarea> -b agent/<tarea> origin/main
 ```
 
-Un integrador revisa y verifica cada rama terminada antes de fusionarla a
-`main`; solo después elimina el worktree. Las tareas externas que no modifican
-código pueden coordinarse únicamente con el lock `[~]` y `PROGRESS.md`.
+4. Registrar en el manifiesto la propiedad de rutas, dependencias y estado base
+   de CI. Los agentes actualizan únicamente su manifiesto.
+5. Antes del PR, detener procesos locales, leer `.github/workflows` y ejecutar
+   todos los gates reproducibles, incluidos E2E cuando existan.
+6. Un integrador fusiona una rama a la vez, consolida `PLAN.md`/`PROGRESS.md`,
+   verifica `main` y solo después elimina el worktree.
 
 ## Errores comunes al instalar
 
@@ -86,3 +95,6 @@ código pueden coordinarse únicamente con el lock `[~]` y `PROGRESS.md`.
 - Marcar `[x]` sin ver la evidencia de verificación.
 - Instalar el sistema en medio de una urgencia y con el repo sucio.
 - Dos agentes editando en la misma rama o worktree a la vez.
+- Reservar IDs solo en una copia local del plan.
+- Permitir commits directos a `main` durante el modo paralelo.
+- No declarar propiedad de rutas, dependencias o la línea base de CI.

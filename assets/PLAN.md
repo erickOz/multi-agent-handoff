@@ -1,5 +1,8 @@
 # PLAN.md — Plan de trabajo del proyecto
 
+> En modo paralelo, solo coordinador/integrador actualizan este archivo. El
+> detalle vivo de cada tarea está en `handoff/tasks/T-XX.md`.
+
 > Estados: `[ ]` pendiente · `[~]` en progreso (lock: solo un agente) · `[x]` terminada y verificada · `[!]` bloqueada
 > Regla: `[x]` solo si la verificación de AGENTS.md pasó en verde.
 

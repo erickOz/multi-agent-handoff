@@ -5,13 +5,14 @@
 
 ## Lo esencial en 30 segundos
 
-El estado del proyecto vive en **3 archivos + git**, nunca en la memoria del agente:
+El estado vive en archivos versionados + git, nunca en la memoria del agente:
 
 | Archivo | Qué es | Quién lo toca |
 |---|---|---|
 | `AGENTS.md` | Reglas de trabajo del proyecto | Se lee siempre; se edita poco |
-| `handoff/PLAN.md` | Tareas y su estado | El agente lo actualiza al tomar/cerrar tareas |
-| `handoff/PROGRESS.md` | Diario de relevo (entradas nuevas arriba) | El agente escribe una entrada al cerrar |
+| `handoff/PLAN.md` | Cola y estado consolidados | En solitario: el agente. En paralelo: coordinador/integrador |
+| `handoff/PROGRESS.md` | Diario consolidado | En solitario: el agente. En paralelo: integrador |
+| `handoff/tasks/T-XX.md` | Manifiesto vivo de una tarea paralela | Su responsable y el integrador |
 
 `AGENTS.md` vive en la raíz (las herramientas lo auto-descubren ahí); el estado
 volátil se agrupa en `handoff/` para no mezclarse con los archivos del proyecto.
@@ -63,10 +64,17 @@ escrita en `handoff/PROGRESS.md`.
 
 ### Si trabajan varios agentes en paralelo
 
-El plan y el diario siguen siendo compartidos, pero el código no: una tarea por
-rama y worktree, con propiedad explícita de archivos. Un integrador revisa,
-verifica y fusiona una tarea a la vez en `main`. Los cambios externos sin código
-(hosting, Meta, correo) solo necesitan el lock de la tarea y el diario.
+1. Desde que se activa este modo, nadie implementa directamente en `main`.
+2. Un coordinador reserva cada tarea mediante un commit atómico publicado en
+   `main`: ID, responsable, rama, worktree, dependencias, propiedad de rutas y
+   `handoff/tasks/T-XX.md`. Un push rechazado obliga a sincronizar y reintentar.
+3. Solo después se crea la rama y worktree desde el commit base registrado. Una
+   tarea equivale a una rama, un worktree y un manifiesto.
+4. Cada agente modifica solo sus rutas y su manifiesto; no usa `PLAN.md` o
+   `PROGRESS.md` como bitácoras concurrentes.
+5. Antes del PR detiene procesos locales, revisa los workflows reales de CI y
+   ejecuta todos los gates reproducibles, comparando con la línea base reservada.
+6. Un integrador fusiona una tarea a la vez, consolida el handoff y verifica `main`.
 
 ---
 
@@ -76,6 +84,10 @@ verifica y fusiona una tarea a la vez en `main`. Los cambios externos sin códig
 - ❌ Saltarte tu aprobación del plan
 - ❌ Marcar `[x]` sin evidencia de verificación
 - ❌ Dos agentes en la misma rama o worktree a la vez (paralelo = rama + worktree por tarea)
+- ❌ Elegir un ID mirando solo un `PLAN.md` local
+- ❌ Todos editando `PLAN.md` y `PROGRESS.md` en paralelo
+- ❌ Recordar los checks de CI en vez de leer `.github/workflows`
+- ❌ Dejar servidores o watchers activos durante el gate previo al PR
 - ❌ Instalar el sistema en medio de una urgencia con el repo sucio
 - ❌ Dejar que `AGENTS.md` crezca sin podar — los aprendizajes caben en una pantalla
 

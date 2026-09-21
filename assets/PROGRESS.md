@@ -1,5 +1,8 @@
 # PROGRESS.md — Registro de traspaso entre agentes
 
+> En modo paralelo, cada agente escribe en `handoff/tasks/T-XX.md`; el integrador
+> consolida aquí al fusionar o cerrar la tarea.
+
 > Entradas nuevas SIEMPRE al inicio. Cada agente escribe una al terminar o pausar.
 > Un agente que retoma el proyecto solo necesita leer las últimas 2-3 entradas.
 > Cuando supere ~50 entradas, las antiguas se mueven a `PROGRESS.archive.md`.
