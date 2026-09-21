@@ -85,8 +85,12 @@ git worktree add ../<proyecto>-<tarea> -b agent/<tarea> origin/main
    de CI. Los agentes actualizan únicamente su manifiesto.
 5. Antes del PR, detener procesos locales, leer `.github/workflows` y ejecutar
    todos los gates reproducibles, incluidos E2E cuando existan.
-6. Un integrador fusiona una rama a la vez, consolida `PLAN.md`/`PROGRESS.md`,
-   verifica `main` y solo después elimina el worktree.
+6. Un integrador fusiona una rama a la vez y, en esa misma integración,
+   consolida `PLAN.md`, `PROGRESS.md`, el manifiesto y cualquier documentación
+   afectada; después verifica `main`.
+7. Si la rama ya está contenida en `main` y el worktree está limpio, elimina el
+   worktree y las ramas local/remota. Si conserva commits únicos o cambios sin
+   commit, documenta responsable y siguiente acción en vez de borrarla.
 
 ## Errores comunes al instalar
 
@@ -98,3 +102,5 @@ git worktree add ../<proyecto>-<tarea> -b agent/<tarea> origin/main
 - Reservar IDs solo en una copia local del plan.
 - Permitir commits directos a `main` durante el modo paralelo.
 - No declarar propiedad de rutas, dependencias o la línea base de CI.
+- Integrar el código sin cerrar su documentación.
+- Dejar ramas completamente fusionadas o sin trabajo pendiente abiertas.

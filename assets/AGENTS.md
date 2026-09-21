@@ -52,12 +52,18 @@ escribiendo código. Un cierre limpio a tiempo vale más que media tarea extra.
 - Una tarea equivale a una rama, un worktree y un manifiesto. Nunca compartas
   worktree ni edites rutas ajenas sin reasignación explícita.
 - El agente actualiza solo su manifiesto; el integrador consolida `PLAN.md` y
-  `PROGRESS.md`, y fusiona una tarea a la vez.
+  `PROGRESS.md`, y fusiona una tarea a la vez. Quien integra los commits o el PR
+  a `main` también actualiza, en ese mismo cierre, toda documentación afectada
+  (`PLAN`, `PROGRESS`, manifiesto, README, ADR, runbook o referencias).
 - Antes del PR, detén servidores/watchers, actualiza referencias, revisa los
   workflows reales de CI y ejecuta todos sus gates reproducibles. Compara los
   fallos con la línea base registrada al reservar.
 - Las urgencias también usan rama/manifiesto propios y declaran qué tareas
   quedan obsoletas o necesitan rebase.
+- Después de integrar, compara la rama con `main`. Si no conserva commits únicos
+  y su worktree está limpio, elimina el worktree y la rama local/remota. Si hay
+  trabajo único o cambios sin commit, no borres: registra responsable y próximo
+  paso. No dejes ramas fusionadas, vacías u obsoletas abiertas «por si acaso».
 
 ## Verificación (definición de "terminado")
 

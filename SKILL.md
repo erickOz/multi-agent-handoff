@@ -180,8 +180,10 @@ invariantes:
 - nadie trabaja directamente en `main`;
 - una tarea = una rama + un worktree + un manifiesto;
 - un coordinador reserva ids, propiedad y dependencias;
-- un integrador fusiona una tarea a la vez y es el único que consolida los
-  documentos centrales.
+- un integrador designado fusiona una tarea a la vez y, como parte inseparable
+  de esa integración, actualiza toda la documentación pertinente;
+- ninguna rama o worktree permanece abierto si ya no contiene commits por
+  integrar a `main`.
 
 ### 1. Detectar y declarar el modo
 
@@ -249,12 +251,26 @@ vez sin forzar protecciones. Si un conflicto toca lógica de otro dueño, vuelve
 al agente responsable. Si es solo consolidación de handoff, conserva ambos
 manifiestos y actualiza los documentos centrales.
 
+Quien incorpora commits o un PR a `main` es también responsable de dejar el
+estado documental completo en esa misma integración: `PLAN.md`, `PROGRESS.md`,
+el manifiesto de la tarea y cualquier README, ADR, runbook o referencia que el
+cambio vuelva obsoleta. La documentación no queda como una tarea implícita para
+otro agente. El integrador puede ser cualquier agente designado; el rol no está
+ligado a una herramienta o modelo.
+
 Al terminar:
 
 1. Fusionar con CI verde.
 2. Consolidar `PLAN.md` y `PROGRESS.md` desde `handoff/tasks/T-XX.md`.
-3. Marcar la tarea integrada y registrar commit/PR.
-4. Eliminar rama/worktree solo cuando nadie los necesite.
+3. Marcar la tarea integrada y registrar commit/PR; incluir en el mismo cierre
+   toda documentación afectada.
+4. Comparar la rama con `main`. Si no tiene commits únicos por integrar y el
+   worktree está limpio, eliminar el worktree y después la rama local/remota.
+   Si hay cambios sin commit o commits únicos, no borrar: documentar dueño y
+   siguiente acción.
+5. Auditar las demás ramas de la tanda y cerrar con el mismo criterio cualquiera
+   que ya no tenga trabajo pendiente. No dejar ramas vacías, totalmente
+   fusionadas u obsoletas abiertas «por si acaso».
 
 La protección técnica recomendada completa la convención: bloquear pushes
 directos a `main`, exigir PR y checks, e impedir merge con CI pendiente o rojo.

@@ -74,7 +74,11 @@ escrita en `handoff/PROGRESS.md`.
    `PROGRESS.md` como bitácoras concurrentes.
 5. Antes del PR detiene procesos locales, revisa los workflows reales de CI y
    ejecuta todos los gates reproducibles, comparando con la línea base reservada.
-6. Un integrador fusiona una tarea a la vez, consolida el handoff y verifica `main`.
+6. Un integrador fusiona una tarea a la vez, consolida el handoff y cualquier
+   documentación afectada, y verifica `main`.
+7. Tras integrar, elimina worktree y ramas local/remota cuando la rama esté
+   completamente contenida en `main` y el árbol esté limpio. Si conserva trabajo
+   único, documenta dueño y siguiente acción; no la borres ni la abandones.
 
 ---
 
@@ -88,6 +92,8 @@ escrita en `handoff/PROGRESS.md`.
 - ❌ Todos editando `PLAN.md` y `PROGRESS.md` en paralelo
 - ❌ Recordar los checks de CI en vez de leer `.github/workflows`
 - ❌ Dejar servidores o watchers activos durante el gate previo al PR
+- ❌ Integrar código y dejar la documentación pertinente para otro agente
+- ❌ Acumular ramas ya fusionadas, vacías u obsoletas
 - ❌ Instalar el sistema en medio de una urgencia con el repo sucio
 - ❌ Dejar que `AGENTS.md` crezca sin podar — los aprendizajes caben en una pantalla
 
