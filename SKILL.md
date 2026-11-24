@@ -16,8 +16,8 @@ description: >-
   sistema por su nombre, siempre que el contexto sea trabajo continuado y
   verificable en un repositorio con relevo entre agentes.
 
-# Metadatos para que Hermes la auto-descubra (la skill vive en una sola
-# fuente: ~/.claude/skills/multi-agent-handoff y Hermes la apunta vía symlink).
+# Metadatos para que Hermes la auto-descubra. Fuente única: el repo en
+# ~/.claude/skills/multi-agent-handoff; sync.sh copia a Codex y Hermes.
 metadata:
   hermes:
     tags: [handoff, multi-agent, coordination, project-context, workflow]

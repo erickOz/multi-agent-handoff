@@ -53,3 +53,11 @@ contenido en `AGENTS.md`: indexarlos con cuándo leerlos y un nivel de confianza
 (`[vigente]` / `[parcial]` / `[histórico]`). Contrastar cada doc contra el código
 real para asignar la confianza. Regla: si un doc contradice al código, gana el
 código; reportarlo en `handoff/PROGRESS.md` y bajar la confianza del doc.
+
+## Editar la propia skill
+
+La fuente única es el repo git `~/.claude/skills/multi-agent-handoff` (privado
+en GitHub: `erickOz/multi-agent-handoff`). Las carpetas de Codex
+(`~/.agents/skills/…`) y Hermes (`~/.hermes/skills/software-development/…`) son
+copias sin git: **no se editan**. Tras cada mejora: commit en la fuente,
+`./sync.sh` y `git push`.
