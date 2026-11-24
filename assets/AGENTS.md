@@ -12,12 +12,23 @@ Antes de escribir una sola línea de código:
 2b. Lee la sección "Aprendizajes acumulados" de este archivo, y los documentos
     del índice de referencia que apliquen a tu tarea.
 3. Ejecuta `git log --oneline -10` y `git status` — estado real del código.
-4. Identifica tu tarea: la marcada `[~]` (en progreso) o la primera `[ ]` de la fase actual.
+3b. **Verifica cada pendiente antes de mencionarlo**: búscalo en todo `PLAN.md`
+    (por id, nombre o número), en `PROGRESS.md`, en `git log` y en la fuente viva
+    (código, base de datos, servicio). Si ya está hecho, márcalo `[x]` ahora. Al
+    usuario le dices: pendientes confirmados, cerrados ahora y sin comprobar.
+4. Identifica tu tarea: la marcada `[~]` (en progreso) o la primera `[ ]` ya verificada de la fase actual.
 5. Detecta si hay trabajo paralelo. En solitario, marca la tarea `[~]` en
    `handoff/PLAN.md`. En paralelo, no asignes IDs desde tu copia local: el
    coordinador publica primero la reserva y `handoff/tasks/T-XX.md`.
 
 ## Protocolo obligatorio de fin de sesión (o pausa)
+
+**«Cerremos el chat»** (disparador literal) ejecuta el cierre completo sin que el
+usuario tenga que pedir cada paso: inventario de todo lo hecho en el chat
+(también lo que hizo el usuario por su cuenta), `[x]` con evidencia en
+`PLAN.md` y en todas sus menciones, entrada en `PROGRESS.md`, reglas nuevas en
+`AGENTS.md`, notas de memoria caducas corregidas, ramas fusionadas eliminadas,
+push, e informe corto de pendientes reales verificados. Detalle en la skill.
 
 **Cierre preventivo por cuota:** si el usuario avisa de que la ventana de tokens
 o la cuota se agota ("me quedan pocos tokens", "guarda el estado"), o notas que

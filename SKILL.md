@@ -6,8 +6,9 @@ description: >-
   proyecto de forma que cualquiera pueda retomar donde otro quedó. Úsalo
   SIEMPRE que el usuario: empiece o cierre una sesión de trabajo en un proyecto
   que use este sistema; pida "continuar donde quedó otro agente", "retomar la
-  tarea", "Retomemos el proyecto" (disparador literal), "cerrar/pausar la
-  sesión", "traspaso" o "handoff"; avise de que la
+  tarea", "Retomemos el proyecto" (disparador literal de inicio), "Cerremos
+  el chat" (disparador literal de cierre), "cerrar/pausar la sesión",
+  "documenta todo lo que hicimos", "traspaso" o "handoff"; avise de que la
   ventana de tokens o la cuota se está agotando ("me quedan pocos tokens",
   "guarda el estado", "que te releve otro agente"); quiera aplicar,
   instalar o adoptar este flujo en un proyecto nuevo o ya avanzado; o mencione
@@ -70,35 +71,100 @@ con su verificación registrada (ver escalera abajo).
 Cuando el usuario esté trabajando en un proyecto que ya tiene el sistema
 instalado, seguir este bucle. Es lo que reemplaza los "prompts de copiar-pegar".
 
-### Al ABRIR una sesión (o al retomar el trabajo)
+### Al ABRIR una sesión («Retomemos el proyecto»)
 
 1. Leer `handoff/PLAN.md`, `handoff/PROGRESS.md` (últimas 2-3 entradas) y la sección
    "Aprendizajes acumulados" de `AGENTS.md`.
 2. Ejecutar `git log --oneline -10` y `git status` para ver el estado real.
-3. Identificar la tarea: la que esté `[~]` (que otro dejó a medias) o la primera
-   `[ ]` de la fase actual.
-4. Si es una tarea nueva y no hay paralelismo, marcarla `[~]` en
+3. **Verificar cada pendiente antes de mencionarlo** (ver abajo). Un `[ ]` en
+   `PLAN.md` es una pista, no un hecho: puede haberse resuelto en otro chat,
+   por el usuario a mano, o quedar a medias en una nota de otra tarea.
+4. Identificar la tarea: la que esté `[~]` (que otro dejó a medias) o la primera
+   `[ ]` **ya verificada** de la fase actual.
+5. Si es una tarea nueva y no hay paralelismo, marcarla `[~]` en
    `handoff/PLAN.md` ANTES de empezar (el lock).
-5. Si hay o habrá paralelismo, **no asignar un id desde una copia local**. Seguir
+6. Si hay o habrá paralelismo, **no asignar un id desde una copia local**. Seguir
    la reserva atómica de «Modo paralelo»: el coordinador publica primero el id,
    la propiedad y las dependencias; recién entonces nace la rama/worktree.
-6. **Proponer el plan al usuario y esperar su confirmación antes de implementar.**
+7. **Proponer el plan al usuario y esperar su confirmación antes de implementar.**
    Corregir un plan cuesta segundos; corregir código mal encaminado cuesta horas.
 
 Si la tarea la dejó otro agente a medias: leer su última entrada en `handoff/PROGRESS.md`
 y el diff del último commit. Confirmar qué está hecho, qué falta y qué decisiones
 ya se tomaron — **no revertirlas**. Luego continuar.
 
-### Al CERRAR una sesión (o pausar, aunque la tarea quede incompleta)
+#### Verificar los pendientes (obligatorio antes de listarlos)
 
-1. Commit del trabajo, aunque esté a medias: `wip: T-XX lo que falta`.
-2. Sin paralelismo: escribir `PROGRESS.md` y actualizar `PLAN.md`.
-3. Con paralelismo: actualizar **solo** `handoff/tasks/T-XX.md`; el integrador
-   consolida `PROGRESS.md` y `PLAN.md` al fusionar.
-4. `[x]` solo si la verificación quedó registrada; si no, mantener `[~]`/`active`.
+Decirle al usuario que algo está pendiente cuando ya se hizo es engañarlo. Por
+cada pendiente que se vaya a mencionar:
+
+1. **Buscarlo en todo `PLAN.md`** por id, nombre, número o importe, no solo en su
+   línea: otra tarea puede decir «HECHO» o tener una nota más reciente.
+2. **Buscarlo en `PROGRESS.md`** (entradas posteriores a la nota) y en
+   `git log --all --grep` con su id o nombre.
+3. **Comprobar la fuente viva** que diga si ocurrió: el código (¿existe la
+   función, la pantalla, el test?), la base de datos, el servicio desplegado,
+   la rama remota. Lo que el documento dice que «falta» se busca en la fuente
+   real antes de repetirlo.
+4. **Si resulta hecho**: marcarlo `[x]` con fecha y evidencia en ese momento,
+   commitearlo y no presentarlo como pendiente.
+
+El informe de apertura separa tres grupos, cada pendiente con una línea de cómo
+se comprobó:
+
+- **Pendientes confirmados** (y de quién dependen: del agente o del usuario).
+- **Cerrados ahora** porque ya estaban hechos (se corrigió el plan).
+- **Sin comprobar** (si no hubo tiempo o falta acceso): se dicen así, nunca como
+  pendientes.
+
+La memoria del agente, un manifiesto antiguo o la lista de otro chat **no son
+fuente**: caducan.
+
+### Al CERRAR un chat («Cerremos el chat»)
+
+Disparador literal: **«Cerremos el chat»** (también «cierra la sesión»,
+«cerremos la sesión», «documenta todo y cierra»). El usuario no tiene que
+pedir cada paso: esta frase los incluye todos. Es el par de «Retomemos el
+proyecto»: lo que no se deja bien cerrado aquí reaparece como falso pendiente
+en el chat siguiente.
+
+1. **Inventario del chat.** Recorrer la conversación entera, incluido el resumen
+   si hubo compactación, y listar:
+   - lo que se hizo: commits en **todos** los repos tocados, despliegues,
+     escrituras en bases de datos o servicios externos;
+   - lo que hizo **el usuario por su cuenta** y contó en el chat (registró un
+     pago, desinstaló algo, habló con alguien);
+   - las decisiones y correcciones del usuario;
+   - lo que se pidió y no se terminó.
+2. **Contrastar con `PLAN.md`.** Cada ítem hecho → `[x]` con fecha y evidencia
+   (commit, orden, verificación). Buscar además **todas las menciones** del
+   mismo asunto en el plan (`grep` por id, nombre, número): las notas de otras
+   tareas que aún lo dan por pendiente se corrigen también. Lo que quedó a medias
+   → `[~]` o `[ ]` con una nota exacta de qué falta. Pendientes nuevos y reales →
+   se añaden. Decisiones del tipo «dejarlo así por ahora» se escriben como
+   decisión, no como pendiente.
+3. **`PROGRESS.md`**: una entrada por tarea o bloque, con el formato de abajo.
+   En paralelo: el manifiesto de cada tarea y la consolidación del integrador.
+4. **`AGENTS.md`**: si el usuario corrigió algo que podría repetirse, o repitió
+   una instrucción que ya había dado, se convierte en regla (con fecha y de
+   dónde salió). Comprobar que no contradice reglas existentes.
+5. **Resto de la documentación afectada**: README, índices de fuentes, runbooks,
+   manifiestos.
+6. **Memoria del agente** (si la herramienta tiene): actualizar o borrar las
+   notas de estado que el chat dejó viejas («pendiente», «falta», «lo hace él»).
+7. **Git**: nada sin commit en ningún repo tocado; push; worktrees y ramas
+   locales/remotas ya fusionadas, eliminadas (ver «Integración»).
+8. **Informe final**, corto:
+   - Hecho y marcado (qué se cerró en esta sesión).
+   - Pendientes reales que quedan, verificados, y de quién dependen.
+   - Lo que no se pudo cerrar y por qué (un permiso, un dato del usuario).
 
 Escribir la entrada de `handoff/PROGRESS.md` pensando en que **otro agente de otro modelo
 la leerá sin ningún contexto previo**. Ese es el criterio de calidad.
+
+Para una **pausa a mitad de tarea** el mínimo es: commit `wip: T-XX lo que falta`,
+`PROGRESS.md` y `PLAN.md` al día (en paralelo, solo el manifiesto) y `[x]` solo
+con verificación registrada; si no, `[~]`/`active`.
 
 ### Cierre preventivo por cuota (relevo de emergencia)
 

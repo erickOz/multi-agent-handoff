@@ -53,10 +53,10 @@ Regla de oro: cada tarea debe caber en **una sesión** y tener un resultado
 
 | Momento | Qué dices |
 |---|---|
-| Abrir sesión | *"Retoma el proyecto X"* |
+| Abrir sesión | *"Retomemos el proyecto"* (verifica cada pendiente antes de listarlo) |
 | Tokens agotándose | *"Me quedan pocos tokens, guarda el estado"* |
 | Cambiar de agente | *"Te releva otro agente"* |
-| Cerrar bien | *"Cierra la sesión"* (commit wip + entrada PROGRESS + PLAN al día) |
+| Cerrar el chat | *"Cerremos el chat"* (inventario de todo lo hecho, PLAN/PROGRESS/AGENTS/memoria al día, ramas limpias, informe de pendientes reales) |
 
 **Verificación (escalera):** E3 tests → E2 lint/build → E1 smoke manual →
 E0 revisión de diff. Una tarea solo pasa a `[x]` con evidencia reproducible
@@ -87,6 +87,8 @@ escrita en `handoff/PROGRESS.md`.
 - ❌ Tareas grandes ("rediseñar la API") → divídelas antes de empezar
 - ❌ Saltarte tu aprobación del plan
 - ❌ Marcar `[x]` sin evidencia de verificación
+- ❌ Listar pendientes copiados del plan sin comprobar si ya se hicieron
+- ❌ Terminar un chat sin «Cerremos el chat»: lo no marcado vuelve como falso pendiente
 - ❌ Dos agentes en la misma rama o worktree a la vez (paralelo = rama + worktree por tarea)
 - ❌ Elegir un ID mirando solo un `PLAN.md` local
 - ❌ Todos editando `PLAN.md` y `PROGRESS.md` en paralelo
