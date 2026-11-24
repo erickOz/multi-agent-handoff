@@ -56,8 +56,4 @@ código; reportarlo en `handoff/PROGRESS.md` y bajar la confianza del doc.
 
 ## Editar la propia skill
 
-La fuente única es el repo git `~/.claude/skills/multi-agent-handoff` (privado
-en GitHub: `erickOz/multi-agent-handoff`). Las carpetas de Codex
-(`~/.agents/skills/…`) y Hermes (`~/.hermes/skills/software-development/…`) son
-copias sin git: **no se editan**. Tras cada mejora: commit en la fuente,
-`./sync.sh` y `git push`.
+Ver «Editar o mejorar esta skill» en `SKILL.md`.
