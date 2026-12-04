@@ -12,7 +12,9 @@ Antes de escribir una sola línea de código:
    existe, créalo (agente, tarea, qué haces ahora, zona que vas a tocar, desde
    cuándo, equipo y qué archivos ya estaban cambiados al abrir); es
    local y no se versiona (`.git/info/exclude`). Reescribe su línea «Ahora»
-   cada vez que cambies de paso y bórralo al cerrar o pausar.
+   cada vez que cambies de paso y bórralo al cerrar o pausar. Si no puedes
+   seguir sin el usuario, esa línea empieza por «esperando tu» o «necesito
+   que» y dice qué falta: así el tablero le avisa.
 1. Lee `handoff/PLAN.md` — estado de las tareas del proyecto.
 2. Lee `handoff/PROGRESS.md` — últimas 2-3 entradas para heredar contexto.
 2b. Lee la sección "Aprendizajes acumulados" de este archivo, y los documentos

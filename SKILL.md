@@ -141,6 +141,13 @@ leer cualquier herramienta o tablero.
   que va en lenguaje llano, sin rutas ni nombres de función. Reescribirla
   también sirve de señal de vida: un aviso que lleva mucho sin cambiar se
   toma por un agente parado.
+- **Cuando no puedes seguir sin el usuario** (falta una decisión, un permiso,
+  un dato, una aprobación): la línea «Ahora» empieza por «esperando tu» o
+  «necesito que» y dice qué falta en concreto: «esperando tu decisión sobre
+  la foto de portada», «necesito que apruebes la lista de negativas». El
+  tablero reconoce ese arranque, marca el puesto como «te necesita» y avisa
+  al usuario; con otra redacción el agente parece seguir trabajando y nadie
+  viene. En cuanto el usuario responde, se reescribe con el paso siguiente.
 - **Al cambiar de tarea:** actualizar la línea «Tarea».
 - **Al cerrar o pausar:** borrarlo, siempre, también en el cierre por cuota.
 - **Trabajo de solo lectura** (analizar, auditar, revisar): no crea el
