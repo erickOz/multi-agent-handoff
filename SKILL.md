@@ -113,6 +113,7 @@ leer cualquier herramienta o tablero.
   # Sesión abierta
   - Agente: herramienta / modelo
   - Tarea: T-XX título corto (o «orientándose» si aún no hay tarea)
+  - Ahora: qué estás haciendo en este momento, en una frase llana
   - Desde: AAAA-MM-DD HH:MM
   - Equipo: nombre del equipo
   ```
@@ -122,6 +123,13 @@ leer cualquier herramienta o tablero.
   tarea y desde cuándo, y esperar su decisión. Si tiene más de 12 horas,
   decirlo: lo más probable es que alguien cerró sin borrarlo, pero lo decide
   el usuario, no el agente.
+- **Mientras se trabaja:** reescribir la línea «Ahora» cada vez que cambia el
+  paso (no en cada orden): «leyendo los términos de búsqueda de noviembre»,
+  «corriendo las pruebas», «esperando tu respuesta sobre el título». La lee el
+  usuario en un tablero para saber qué hace cada agente sin preguntarle, así
+  que va en lenguaje llano, sin rutas ni nombres de función. Reescribirla
+  también sirve de señal de vida: un aviso que lleva mucho sin cambiar se
+  toma por un agente parado.
 - **Al cambiar de tarea:** actualizar la línea «Tarea».
 - **Al cerrar o pausar:** borrarlo, siempre, también en el cierre por cuota.
 - **Trabajo de solo lectura** (analizar, auditar): no crea el archivo, pero sí
