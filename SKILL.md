@@ -114,13 +114,24 @@ leer cualquier herramienta o tablero.
   - Agente: herramienta / modelo
   - Tarea: T-XX título corto (o «orientándose» si aún no hay tarea)
   - Ahora: qué estás haciendo en este momento, en una frase llana
+  - Zona: carpetas o archivos que vas a tocar (o «todo el repositorio»)
   - Desde: AAAA-MM-DD HH:MM
   - Equipo: nombre del equipo
+  - Ya cambiados al abrir: archivos que `git status` ya mostraba (o «ninguno»)
   ```
+
+  «Ya cambiados al abrir» es la **foto de entrada**: lo que estaba sin
+  confirmar antes de que este agente tocara nada. Sirve para distinguir, más
+  tarde, lo propio de lo ajeno.
 
 - **Si ya existe y es de otro:** no leer más, no editar, no instalar
   dependencias, no arrancar servidores. Decir al usuario quién figura, en qué
-  tarea y desde cuándo, y esperar su decisión. Si tiene más de 12 horas,
+  tarea, en qué zona y desde cuándo, y esperar su decisión. Si el usuario
+  autoriza entrar porque las zonas no se tocan, añadir un bloque propio al
+  mismo archivo (las mismas líneas, empezando por «- Agente:», tras una línea
+  en blanco) y, al cerrar, borrar solo ese bloque. Nunca se entra a la zona
+  de otro, y lo que es de todos (`PLAN.md`, `PROGRESS.md`, dependencias,
+  configuración) solo lo toca uno: el que entró primero. Si tiene más de 12 horas,
   decirlo: lo más probable es que alguien cerró sin borrarlo, pero lo decide
   el usuario, no el agente.
 - **Mientras se trabaja:** reescribir la línea «Ahora» cada vez que cambia el
@@ -132,8 +143,36 @@ leer cualquier herramienta o tablero.
   toma por un agente parado.
 - **Al cambiar de tarea:** actualizar la línea «Tarea».
 - **Al cerrar o pausar:** borrarlo, siempre, también en el cierre por cuota.
-- **Trabajo de solo lectura** (analizar, auditar): no crea el archivo, pero sí
-  lo lee, y avisa al usuario si hay alguien dentro.
+- **Trabajo de solo lectura** (analizar, auditar, revisar): no crea el
+  archivo, pero sí lo lee, y avisa al usuario si hay alguien dentro. Solo
+  lectura es literal: no se edita, no se instalan dependencias, no se
+  arrancan servidores ni se generan archivos dentro del repositorio. Si el
+  análisis descubre algo que arreglar, se anota y se propone; para arreglarlo
+  hay que abrir sesión como cualquier otra tarea.
+
+#### Archivos que cambian sin que los hayas tocado
+
+Señal de que hay otro agente (o el usuario) trabajando en la misma carpeta,
+aunque no haya dejado aviso. Se comprueba **antes de cada commit** y cada vez
+que `git status` muestre algo inesperado: comparar con la foto de entrada y
+con lo que esta sesión editó.
+
+Si aparece un archivo cambiado que no es tuyo:
+
+1. **Parar** de editar.
+2. **No revertirlo** (ni `checkout`, ni `restore`, ni `stash`): es trabajo de
+   alguien.
+3. **No incluirlo en tu commit.**
+4. **Decírselo al usuario**: qué archivo, a qué hora cambió y qué estabas
+   haciendo tú. Él decide quién sigue.
+
+Lo mismo vale para lo que ya estaba cambiado al abrir: no es tuyo, no se
+confirma ni se limpia sin preguntar.
+
+**Commits solo con archivos propios.** Se añaden uno por uno los archivos que
+esta sesión editó (`git add ruta`). Nada de `git add -A`, `git add .` ni
+`git commit -a`: así es como un agente se lleva, sin querer, el trabajo de
+otro en su commit.
 - **Límite:** solo protege dentro de un mismo equipo. Entre equipos distintos
   la protección sigue siendo el `[~]` publicado en git.
 
@@ -285,6 +324,9 @@ tarea normal; **nunca es requisito para empezar a usar el sistema.**
 - Ante ambigüedad de diseño: elegir lo más simple y documentarlo en `handoff/PROGRESS.md`.
 - No mezclar modelos a mitad de una decisión de diseño abierta: que la cierre
   quien la empezó, o reiniciarla desde el plan.
+- Commits solo con archivos propios, añadidos uno por uno; un archivo que
+  cambió sin que lo tocaras no se revierte ni se confirma: se avisa al usuario.
+- Una tarea de solo lectura no edita, no instala y no arranca nada.
 
 ## Modo paralelo: aislar el código, compartir el estado
 

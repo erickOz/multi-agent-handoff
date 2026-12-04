@@ -9,7 +9,8 @@ Antes de escribir una sola línea de código:
 
 0. Mira si existe `handoff/SESION-ABIERTA.md`. Si existe y no es tuyo, **para y
    pregunta al usuario**: hay otro agente trabajando en esta carpeta. Si no
-   existe, créalo (agente, tarea, qué haces ahora, desde cuándo, equipo); es
+   existe, créalo (agente, tarea, qué haces ahora, zona que vas a tocar, desde
+   cuándo, equipo y qué archivos ya estaban cambiados al abrir); es
    local y no se versiona (`.git/info/exclude`). Reescribe su línea «Ahora»
    cada vez que cambies de paso y bórralo al cerrar o pausar.
 1. Lee `handoff/PLAN.md` — estado de las tareas del proyecto.
@@ -58,6 +59,10 @@ escribiendo código. Un cierre limpio a tiempo vale más que media tarea extra.
 - Si encuentras un bug fuera de tu tarea: NO lo arregles; agrégalo como tarea nueva en `handoff/PLAN.md` (sección Backlog).
 - Al iniciar, detecta concurrencia por locks, manifiestos, commits, worktrees y
   `git status`; no esperes que el usuario avise.
+- Commits solo con los archivos que tú editaste, añadidos uno por uno (`git add ruta`); nunca `git add -A`, `git add .` ni `git commit -a`.
+- Si aparece cambiado un archivo que no tocaste (o ya lo estaba al abrir): para, no lo reviertas, no lo incluyas en tu commit y dile al usuario qué archivo es y a qué hora cambió.
+- Solo lectura es literal: si la tarea es analizar o auditar, no edites, no instales dependencias y no arranques servidores.
+- No entres a la zona que otro agente declaró en `handoff/SESION-ABIERTA.md`; `PLAN.md`, `PROGRESS.md`, dependencias y configuración solo los toca quien entró primero.
 
 ## Modo paralelo
 

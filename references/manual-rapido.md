@@ -90,6 +90,9 @@ escrita en `handoff/PROGRESS.md`.
 - ❌ Listar pendientes copiados del plan sin comprobar si ya se hicieron
 - ❌ Entrar a una carpeta sin mirar `handoff/SESION-ABIERTA.md`: dos agentes abiertos en el mismo árbol se pisan antes de
   cualquier commit. Si existe y no es tuyo, se pregunta al usuario.
+- ❌ `git add -A` o `git commit -a`: te llevas el trabajo de otro agente. Se añade archivo por archivo.
+- ❌ Revertir o confirmar un archivo que cambió sin que lo tocaras: se avisa al usuario.
+- ❌ «Solo voy a analizar» y acabar instalando o parchando: solo lectura es literal.
 - ❌ Terminar un chat sin «Cerremos el chat»: lo no marcado vuelve como falso pendiente
 - ❌ Dos agentes en la misma rama o worktree a la vez (paralelo = rama + worktree por tarea)
 - ❌ Elegir un ID mirando solo un `PLAN.md` local
