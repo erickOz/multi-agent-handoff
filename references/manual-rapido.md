@@ -88,6 +88,8 @@ escrita en `handoff/PROGRESS.md`.
 - ❌ Saltarte tu aprobación del plan
 - ❌ Marcar `[x]` sin evidencia de verificación
 - ❌ Listar pendientes copiados del plan sin comprobar si ya se hicieron
+- ❌ Entrar a una carpeta sin mirar `handoff/SESION-ABIERTA.md`: dos agentes abiertos en el mismo árbol se pisan antes de
+  cualquier commit. Si existe y no es tuyo, se pregunta al usuario.
 - ❌ Terminar un chat sin «Cerremos el chat»: lo no marcado vuelve como falso pendiente
 - ❌ Dos agentes en la misma rama o worktree a la vez (paralelo = rama + worktree por tarea)
 - ❌ Elegir un ID mirando solo un `PLAN.md` local

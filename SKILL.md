@@ -73,6 +73,10 @@ instalado, seguir este bucle. Es lo que reemplaza los "prompts de copiar-pegar".
 
 ### Al ABRIR una sesión («Retomemos el proyecto»)
 
+0. **Comprobar si hay otra sesión abierta** en esta carpeta: leer
+   `handoff/SESION-ABIERTA.md` (ver «Aviso de sesión abierta»). Si existe y no
+   es de esta misma sesión, **detenerse antes de leer o tocar nada más** y
+   preguntar al usuario. Si no existe, crearlo.
 1. Leer `handoff/PLAN.md`, `handoff/PROGRESS.md` (últimas 2-3 entradas) y la sección
    "Aprendizajes acumulados" de `AGENTS.md`.
 2. Ejecutar `git log --oneline -10` y `git status` para ver el estado real.
@@ -92,6 +96,41 @@ instalado, seguir este bucle. Es lo que reemplaza los "prompts de copiar-pegar".
 Si la tarea la dejó otro agente a medias: leer su última entrada en `handoff/PROGRESS.md`
 y el diff del último commit. Confirmar qué está hecho, qué falta y qué decisiones
 ya se tomaron — **no revertirlas**. Luego continuar.
+
+#### Aviso de sesión abierta (`handoff/SESION-ABIERTA.md`)
+
+El lock `[~]` dice qué **tarea** está tomada, pero viaja por git y no dice si
+ahora mismo hay un agente dentro de la carpeta. Dos agentes abiertos sobre el
+mismo árbol (dos ventanas, dos herramientas) se pisan sin que ninguno haya
+hecho commit. Este archivo lo evita: es local, **no se versiona** y lo puede
+leer cualquier herramienta o tablero.
+
+- **Al abrir:** si no existe, crearlo con este contenido y asegurarse de que
+  git lo ignora (añadir `handoff/SESION-ABIERTA.md` a `.git/info/exclude` si
+  el `.gitignore` del proyecto no lo tiene; así no hace falta ningún commit):
+
+  ```markdown
+  # Sesión abierta
+  - Agente: herramienta / modelo
+  - Tarea: T-XX título corto (o «orientándose» si aún no hay tarea)
+  - Desde: AAAA-MM-DD HH:MM
+  - Equipo: nombre del equipo
+  ```
+
+- **Si ya existe y es de otro:** no leer más, no editar, no instalar
+  dependencias, no arrancar servidores. Decir al usuario quién figura, en qué
+  tarea y desde cuándo, y esperar su decisión. Si tiene más de 12 horas,
+  decirlo: lo más probable es que alguien cerró sin borrarlo, pero lo decide
+  el usuario, no el agente.
+- **Al cambiar de tarea:** actualizar la línea «Tarea».
+- **Al cerrar o pausar:** borrarlo, siempre, también en el cierre por cuota.
+- **Trabajo de solo lectura** (analizar, auditar): no crea el archivo, pero sí
+  lo lee, y avisa al usuario si hay alguien dentro.
+- **Límite:** solo protege dentro de un mismo equipo. Entre equipos distintos
+  la protección sigue siendo el `[~]` publicado en git.
+
+En modo paralelo cada worktree tiene su propia carpeta y por tanto su propio
+aviso; el reparto entre worktrees lo sigue dando el manifiesto de cada tarea.
 
 #### Verificar los pendientes (obligatorio antes de listarlos)
 
@@ -154,6 +193,8 @@ en el chat siguiente.
    notas de estado que el chat dejó viejas («pendiente», «falta», «lo hace él»).
 7. **Git**: nada sin commit en ningún repo tocado; push; worktrees y ramas
    locales/remotas ya fusionadas, eliminadas (ver «Integración»).
+7b. **Borrar `handoff/SESION-ABIERTA.md`** en cada repo donde esta sesión lo
+   creó.
 8. **Informe final**, corto:
    - Hecho y marcado (qué se cerró en esta sesión).
    - Pendientes reales que quedan, verificados, y de quién dependen.
@@ -162,7 +203,7 @@ en el chat siguiente.
 Escribir la entrada de `handoff/PROGRESS.md` pensando en que **otro agente de otro modelo
 la leerá sin ningún contexto previo**. Ese es el criterio de calidad.
 
-Para una **pausa a mitad de tarea** el mínimo es: commit `wip: T-XX lo que falta`,
+Para una **pausa a mitad de tarea** el mínimo es: borrar `handoff/SESION-ABIERTA.md`, commit `wip: T-XX lo que falta`,
 `PROGRESS.md` y `PLAN.md` al día (en paralelo, solo el manifiesto) y `[x]` solo
 con verificación registrada; si no, `[~]`/`active`.
 

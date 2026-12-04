@@ -7,6 +7,10 @@
 
 Antes de escribir una sola línea de código:
 
+0. Mira si existe `handoff/SESION-ABIERTA.md`. Si existe y no es tuyo, **para y
+   pregunta al usuario**: hay otro agente trabajando en esta carpeta. Si no
+   existe, créalo (agente, tarea, desde cuándo, equipo); es local y no se
+   versiona (`.git/info/exclude`). Bórralo al cerrar o pausar.
 1. Lee `handoff/PLAN.md` — estado de las tareas del proyecto.
 2. Lee `handoff/PROGRESS.md` — últimas 2-3 entradas para heredar contexto.
 2b. Lee la sección "Aprendizajes acumulados" de este archivo, y los documentos
